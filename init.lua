@@ -252,6 +252,27 @@ require('lazy').setup({
     end,
   },
 
+  {
+    'romgrk/barbar.nvim',
+    dependencies = {
+      'lewis6991/gitsigns.nvim', -- OPTIONAL: for git status
+      'nvim-tree/nvim-web-devicons', -- OPTIONAL: for file icons
+    },
+    init = function()
+      vim.g.barbar_auto_setup = false
+    end,
+    opts = {
+      -- lazy.nvim will automatically call setup for you. put your options here, anything missing will use the default:
+      -- animation = true,
+      -- insert_at_start = true,
+      -- …etc.
+      sidebar_filetypes = {
+        NvimTree = true,
+      },
+    },
+    version = '^1.0.0', -- optional: only update when a new 1.x version is released
+  },
+
   { 'wakatime/vim-wakatime', lazy = false },
 
   -- Here is a more advanced example where we pass configuration
@@ -953,7 +974,7 @@ require('lazy').setup({
   --    This is the easiest way to modularize your config.
   --
   --  Uncomment the following line and add your plugins to `lua/custom/plugins/*.lua` to get going.
-  -- { import = 'custom.plugins' },
+  { import = 'custom.plugins' },
   --
   -- For additional information with loading, sourcing and examples see `:help lazy.nvim-🔌-plugin-spec`
   -- Or use telescope!
@@ -980,6 +1001,23 @@ require('lazy').setup({
     },
   },
 })
+
+vim.o.tabstop = 4
+
+vim.api.nvim_create_user_command('RustSingleFile', function()
+  vim.lsp.start {
+    name = 'rust-analyzer',
+    cmd = { 'rust-analyzer', '--standalone' },
+    root_dir = vim.fn.getcwd(),
+    settings = {
+      ['rust-analyzer'] = {
+        checkOnSave = {
+          command = 'clippy',
+        },
+      },
+    },
+  }
+end, {})
 
 -- The line beneath this is called `modeline`. See `:help modeline`
 -- vim: ts=2 sts=2 sw=2 et
